@@ -1,4 +1,8 @@
 
+// --------------------------------------------------
+// OTONOM’BOX — Navigation mobile
+// --------------------------------------------------
+
 const heroCard = document.getElementById("heroCard");
 const heroImage = document.getElementById("heroImage");
 const heroTitle = document.getElementById("heroTitle");
@@ -22,8 +26,15 @@ let currentItems = [];
 let currentIndex = 0;
 let navigationStack = [];
 let currentLevel = "themes";
-let currentImageAvailable = false;
-let currentImagePath = "";
+let activeThemeId = null;
+
+let dialogImageAvailable = false;
+let dialogImagePath = "";
+let dialogItem = null;
+
+let heroLoadId = 0;
+let dialogLoadId = 0;
+let suppressHeroClickUntil = 0;
 
 const levelNames = {
   themes: "THÈMES",
@@ -31,7 +42,11 @@ const levelNames = {
   illustrations: "ILLUSTRATIONS"
 };
 
-// Image de remplacement autonome
+
+// --------------------------------------------------
+// Image de remplacement
+// --------------------------------------------------
+
 const fallbackImage =
   "data:image/svg+xml;charset=UTF-8," +
   encodeURIComponent(`
@@ -53,39 +68,55 @@ const fallbackImage =
     </svg>
   `);
 
+
 function getImage(item) {
   return item && typeof item.image === "string"
     ? item.image.trim()
     : "";
 }
 
+
+// Charge une image et indique si le fichier original existe.
 function loadPreview(item, imageElement, onResult) {
   const path = getImage(item);
 
+  imageElement.onload = null;
+  imageElement.onerror = null;
+
+  if (!path) {
+    imageElement.src = fallbackImage;
+    onResult(false, "");
+    return;
+  }
+
+  imageElement.onload = () => {
+    imageElement.onload = null;
+    imageElement.onerror = null;
+    onResult(true, path);
+  };
+
   imageElement.onerror = () => {
+    imageElement.onload = null;
     imageElement.onerror = null;
     imageElement.src = fallbackImage;
     onResult(false, path);
   };
 
-  imageElement.onload = () => {
-    onResult(true, path);
-  };
-
-  if (path) {
-    imageElement.src = path;
-  } else {
-    imageElement.onerror = null;
-    imageElement.onload = null;
-    imageElement.src = fallbackImage;
-    onResult(false, "");
-  }
+  imageElement.src = path;
 }
+
+
+// --------------------------------------------------
+// Affichage de l'élément actuel
+// --------------------------------------------------
 
 function renderCurrentItem() {
   if (!currentItems.length) {
     heroTitle.textContent = "Aucun élément disponible";
+    heroDescription.textContent = "";
+    itemCounter.textContent = "00 / 00";
     enterButton.hidden = true;
+    heroImage.src = fallbackImage;
     return;
   }
 
@@ -101,6 +132,8 @@ function renderCurrentItem() {
   levelLabel.textContent = levelNames[currentLevel];
   backButton.hidden = navigationStack.length === 0;
 
+  // Le bouton Découvrir n'existe que pour les thèmes
+  // et les sous-thèmes.
   const hasChildren =
     currentLevel === "themes" ||
     currentLevel === "subthemes";
@@ -108,26 +141,39 @@ function renderCurrentItem() {
   enterButton.hidden = !hasChildren;
   enterButton.innerHTML = 'Découvrir <span>→</span>';
 
+  // Charge l'image principale.
+  const thisLoad = ++heroLoadId;
+
   heroImage.style.display = "block";
 
-  loadPreview(item, heroImage, (available, path) => {
-    // Ne conserve que le résultat correspondant à l'élément actuel.
+  loadPreview(item, heroImage, () => {
+    if (thisLoad !== heroLoadId) return;
     if (currentItems[currentIndex] !== item) return;
-
-    currentImageAvailable = available;
-    currentImagePath = path;
   });
 
-  // Met à jour la collection active dans la barre du bas.
-  if (currentLevel === "themes") {
-    document.querySelectorAll(".collection-link").forEach((link) => {
-      link.classList.toggle(
-        "active",
-        link.dataset.themeId === item.id
-      );
-    });
-  }
+  // Met à jour la collection active en bas.
+  const themeToHighlight =
+    currentLevel === "themes"
+      ? item.id
+      : activeThemeId;
+
+  document.querySelectorAll(".collection-link").forEach((link) => {
+    const isActive = link.dataset.themeId === themeToHighlight;
+
+    link.classList.toggle("active", isActive);
+
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
 }
+
+
+// --------------------------------------------------
+// Navigation entre les éléments d'un même niveau
+// --------------------------------------------------
 
 function changeItem(direction) {
   if (!currentItems.length) return;
@@ -139,8 +185,14 @@ function changeItem(direction) {
   renderCurrentItem();
 }
 
+
+// --------------------------------------------------
+// Passage au niveau suivant
+// --------------------------------------------------
+
 function enterCurrentItem() {
   const item = currentItems[currentIndex];
+
   if (!item) return;
 
   let children = [];
@@ -149,19 +201,27 @@ function enterCurrentItem() {
   if (currentLevel === "themes") {
     children = item.subthemes || [];
     nextLevel = "subthemes";
+    activeThemeId = item.id;
+
   } else if (currentLevel === "subthemes") {
     children = item.illustrations || [];
     nextLevel = "illustrations";
+
   } else {
     return;
   }
 
-  if (!children.length) return;
+  if (!children.length) {
+    heroDescription.textContent =
+      "Aucun élément disponible à ce niveau.";
+    return;
+  }
 
   navigationStack.push({
     items: currentItems,
     index: currentIndex,
-    level: currentLevel
+    level: currentLevel,
+    themeId: activeThemeId
   });
 
   currentItems = children;
@@ -171,6 +231,11 @@ function enterCurrentItem() {
   renderCurrentItem();
 }
 
+
+// --------------------------------------------------
+// Retour au niveau précédent
+// --------------------------------------------------
+
 function goBack() {
   if (!navigationStack.length) return;
 
@@ -179,13 +244,20 @@ function goBack() {
   currentItems = previous.items;
   currentIndex = previous.index;
   currentLevel = previous.level;
+  activeThemeId = previous.themeId;
 
   renderCurrentItem();
 }
 
+
+// --------------------------------------------------
 // Grille de sélection
+// --------------------------------------------------
+
 function openPicker() {
-  if (!currentItems.length) return;
+  if (!currentItems.length || !pickerBackdrop || !pickerGrid) {
+    return;
+  }
 
   pickerTitle.textContent =
     currentLevel === "themes"
@@ -199,6 +271,7 @@ function openPicker() {
   currentItems.forEach((item, index) => {
     const button = document.createElement("button");
     button.className = "picker-item";
+    button.type = "button";
 
     if (index === currentIndex) {
       button.classList.add("selected");
@@ -232,19 +305,33 @@ function openPicker() {
   document.body.style.overflow = "hidden";
 }
 
+
 function closePicker() {
+  if (!pickerBackdrop) return;
+
   pickerBackdrop.hidden = true;
 
-  if (imageDialog.hidden) {
+  if (!imageDialog || imageDialog.hidden) {
     document.body.style.overflow = "";
   }
 }
 
-// Dialogue d'aperçu et de téléchargement
+
+// --------------------------------------------------
+// Dialogue : réservé aux illustrations
+// --------------------------------------------------
+
 function openImageDialog() {
-  if (!currentItems.length) return;
+  // Sécurité : aucun dialogue pour les thèmes
+  // ou les sous-thèmes.
+  if (currentLevel !== "illustrations") return;
+  if (!currentItems.length || !imageDialog || !dialogImage) return;
 
   const item = currentItems[currentIndex];
+
+  dialogItem = item;
+  dialogImageAvailable = false;
+  dialogImagePath = "";
 
   dialogTitle.textContent = item.name || "Illustration";
   dialogMessage.textContent = "Vérification de l'image…";
@@ -256,72 +343,132 @@ function openImageDialog() {
   imageDialog.hidden = false;
   document.body.style.overflow = "hidden";
 
-  loadPreview(item, dialogImage, (available, path) => {
-    if (currentItems[currentIndex] !== item) return;
+  const thisLoad = ++dialogLoadId;
 
-    currentImageAvailable = available;
-    currentImagePath = path;
+  loadPreview(item, dialogImage, (available, path) => {
+    if (thisLoad !== dialogLoadId) return;
+    if (dialogItem !== item) return;
+    if (imageDialog.hidden) return;
+
+    dialogImageAvailable = available;
+    dialogImagePath = available ? path : "";
 
     if (available) {
-      dialogMessage.textContent = "Image disponible. Tu peux la télécharger.";
+      dialogMessage.textContent =
+        "Image disponible. Tu peux la télécharger.";
+
       dialogMessage.classList.remove("dialog-error");
+
       downloadButton.disabled = false;
       downloadButton.textContent = "Télécharger l'image ↓";
+
     } else {
       dialogMessage.textContent =
         "Cette image est introuvable. Le téléchargement est désactivé.";
+
       dialogMessage.classList.add("dialog-error");
+
       downloadButton.disabled = true;
-      downloadButton.textContent = "Téléchargement indisponible";
+      downloadButton.textContent =
+        "Téléchargement indisponible";
     }
   });
 }
 
+
 function closeImageDialog() {
+  if (!imageDialog) return;
+
   imageDialog.hidden = true;
 
-  if (pickerBackdrop.hidden) {
+  dialogLoadId++;
+  dialogImageAvailable = false;
+  dialogImagePath = "";
+  dialogItem = null;
+
+  if (dialogImage) {
+    dialogImage.onload = null;
+    dialogImage.onerror = null;
+  }
+
+  if (!pickerBackdrop || pickerBackdrop.hidden) {
     document.body.style.overflow = "";
   }
 }
 
+
+// --------------------------------------------------
+// Téléchargement de l'illustration
+// --------------------------------------------------
+
 async function downloadCurrentImage() {
-  if (!currentImageAvailable || !currentImagePath) return;
+  if (!dialogImageAvailable || !dialogImagePath || !dialogItem) {
+    return;
+  }
+
+  const itemToDownload = dialogItem;
+  const pathToDownload = dialogImagePath;
+
+  downloadButton.disabled = true;
+  downloadButton.textContent = "Téléchargement…";
 
   try {
-    const response = await fetch(currentImagePath);
+    const response = await fetch(pathToDownload);
 
     if (!response.ok) {
       throw new Error("Image introuvable");
     }
 
     const blob = await response.blob();
+
+    if (!blob.size) {
+      throw new Error("Fichier image vide");
+    }
+
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
     link.href = url;
+
+    const extension =
+      blob.type.includes("png") ? "png" :
+      blob.type.includes("webp") ? "webp" :
+      blob.type.includes("gif") ? "gif" :
+      blob.type.includes("jpeg") || blob.type.includes("jpg") ? "jpg" :
+      pathToDownload.split("?")[0].split(".").pop() || "jpg";
+
     link.download =
-      (currentItems[currentIndex].id || "illustration") +
+      (itemToDownload.id || "illustration") +
       "." +
-      (blob.type.includes("png") ? "png" :
-       blob.type.includes("webp") ? "webp" : "jpg");
+      extension;
 
     document.body.appendChild(link);
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    // Petite temporisation pour les navigateurs mobiles.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    downloadButton.textContent = "Téléchargement lancé";
 
   } catch (error) {
+    console.error("Erreur de téléchargement :", error);
+
     dialogMessage.textContent =
       "Le téléchargement a échoué. Vérifie que le fichier image existe.";
+
     dialogMessage.classList.add("dialog-error");
+
     downloadButton.disabled = true;
     downloadButton.textContent = "Téléchargement indisponible";
   }
 }
 
-// Événements
+
+// --------------------------------------------------
+// Événements des boutons
+// --------------------------------------------------
+
 document.getElementById("openPicker")
   ?.addEventListener("click", openPicker);
 
@@ -329,30 +476,54 @@ document.getElementById("closePicker")
   ?.addEventListener("click", closePicker);
 
 backButton?.addEventListener("click", goBack);
+
+// Le bouton Découvrir navigue au niveau suivant.
 enterButton?.addEventListener("click", enterCurrentItem);
 
 pickerBackdrop?.addEventListener("click", (event) => {
-  if (event.target === pickerBackdrop) closePicker();
+  if (event.target === pickerBackdrop) {
+    closePicker();
+  }
 });
 
 document.getElementById("closeImageDialog")
   ?.addEventListener("click", closeImageDialog);
 
 imageDialog?.addEventListener("click", (event) => {
-  if (event.target === imageDialog) closeImageDialog();
+  if (event.target === imageDialog) {
+    closeImageDialog();
+  }
 });
 
 downloadButton?.addEventListener("click", downloadCurrentImage);
 
-// Le bloc image ouvre la boîte de dialogue.
-// Pour les thèmes et sous-thèmes, le bouton Découvrir
-// reste le moyen d'entrer dans le niveau suivant.
+
+// --------------------------------------------------
+// Clic sur la grande image
+// --------------------------------------------------
+
 heroCard?.addEventListener("click", (event) => {
   if (event.target.closest("button")) return;
-  openImageDialog();
+
+  // Évite qu'un clic déclenché juste après un balayage
+  // ouvre involontairement le dialogue.
+  if (Date.now() < suppressHeroClickUntil) return;
+
+  if (currentLevel === "themes" || currentLevel === "subthemes") {
+    enterCurrentItem();
+    return;
+  }
+
+  if (currentLevel === "illustrations") {
+    openImageDialog();
+  }
 });
 
+
+// --------------------------------------------------
 // Navigation clavier
+// --------------------------------------------------
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (imageDialog && !imageDialog.hidden) {
@@ -360,6 +531,7 @@ document.addEventListener("keydown", (event) => {
     } else if (pickerBackdrop && !pickerBackdrop.hidden) {
       closePicker();
     }
+
     return;
   }
 
@@ -370,7 +542,11 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") changeItem(-1);
 });
 
+
+// --------------------------------------------------
 // Navigation tactile
+// --------------------------------------------------
+
 let touchStartX = 0;
 let touchStartY = 0;
 
@@ -387,11 +563,16 @@ heroCard?.addEventListener("touchend", (event) => {
     Math.abs(deltaX) > 55 &&
     Math.abs(deltaX) > Math.abs(deltaY)
   ) {
+    suppressHeroClickUntil = Date.now() + 500;
     changeItem(deltaX < 0 ? 1 : -1);
   }
 }, { passive: true });
 
+
+// --------------------------------------------------
 // Initialisation du catalogue
+// --------------------------------------------------
+
 async function initializeMobile() {
   try {
     const catalogue = await window.OTONOM_DATA_READY;
@@ -399,22 +580,44 @@ async function initializeMobile() {
     currentItems = catalogue.themes || [];
     currentLevel = "themes";
     currentIndex = 0;
+    navigationStack = [];
+    activeThemeId = null;
 
     const requestedTheme = new URLSearchParams(
       window.location.search
     ).get("theme");
 
+    // Si une collection est sélectionnée dans la barre du bas,
+    // on ouvre directement ses sous-thèmes.
     if (requestedTheme) {
-      const index = currentItems.findIndex(
+      const themeIndex = currentItems.findIndex(
         (theme) => theme.id === requestedTheme
       );
 
-      if (index >= 0) currentIndex = index;
+      if (themeIndex >= 0) {
+        const selectedTheme = currentItems[themeIndex];
+
+        activeThemeId = selectedTheme.id;
+
+        navigationStack.push({
+          items: currentItems,
+          index: themeIndex,
+          level: "themes",
+          themeId: null
+        });
+
+        currentItems = selectedTheme.subthemes || [];
+        currentIndex = 0;
+        currentLevel = "subthemes";
+      }
     }
 
     if (!currentItems.length) {
-      heroTitle.textContent = "Aucun thème disponible";
+      heroTitle.textContent = "Aucun élément disponible";
+      heroDescription.textContent =
+        "Aucun contenu n'a été trouvé à ce niveau.";
       enterButton.hidden = true;
+      heroImage.src = fallbackImage;
       return;
     }
 
@@ -422,10 +625,13 @@ async function initializeMobile() {
 
   } catch (error) {
     console.error("Erreur d'initialisation mobile :", error);
+
     heroTitle.textContent = "Impossible de charger le catalogue";
     heroDescription.textContent =
       "Vérifie le chargement de catalogue.json et des fichiers de thèmes.";
+
     enterButton.hidden = true;
+    heroImage.src = fallbackImage;
   }
 }
 

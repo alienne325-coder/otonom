@@ -1,40 +1,60 @@
 
-window.OTONOM_DATA_READY.then((catalogue) => {
-  const collectionBar = document.getElementById("collectionBar");
+// Barre des collections et menu latéral OTONOM’BOX
 
-  if (collectionBar) {
-    const currentPage = window.location.pathname;
+const collectionBar = document.getElementById("collectionBar");
+
+async function initializeMobileNavigation() {
+  try {
+    if (!window.OTONOM_DATA_READY) {
+      throw new Error("Le catalogue n'est pas initialisé.");
+    }
+
+    const catalogue = await window.OTONOM_DATA_READY;
+
+    if (!collectionBar) return;
+
+    collectionBar.innerHTML = "";
+
     const selectedTheme = new URLSearchParams(
       window.location.search
     ).get("theme");
 
-    catalogue.themes.forEach((theme) => {
+    catalogue.themes.forEach((theme, index) => {
       const link = document.createElement("a");
 
       link.className = "collection-link";
       link.href = `mobile.html?theme=${encodeURIComponent(theme.id)}`;
       link.textContent = theme.name;
+      link.dataset.themeId = theme.id;
 
-      const isHomePage =
-    currentPage.endsWith("/mobile.html") ||
-    currentPage.endsWith("/");
+      // Sur l'accueil, la première collection est active.
+      // Si un thème est demandé dans l'URL, c'est lui qui est actif.
+      const isActive = selectedTheme
+        ? selectedTheme === theme.id
+        : index === 0;
 
-    const isActive = selectedTheme
-    ? selectedTheme === theme.id
-    : isHomePage && catalogue.themes[0]?.id === theme.id;
-
-      if (isActive && selectedTheme === theme.id) {
+      if (isActive) {
         link.classList.add("active");
+        link.setAttribute("aria-current", "page");
       }
 
       collectionBar.appendChild(link);
     });
+  } catch (error) {
+    console.error(
+      "Erreur de chargement des collections :",
+      error
+    );
   }
-}).catch((error) => {
-  console.error("Erreur de chargement des collections :", error);
-});
+}
 
+initializeMobileNavigation();
+
+
+// --------------------------------------------------
 // Drawer latéral
+// --------------------------------------------------
+
 const openDrawer = document.getElementById("openDrawer");
 const closeDrawer = document.getElementById("closeDrawer");
 const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -72,8 +92,11 @@ drawerBackdrop?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && drawerBackdrop &&
-      !drawerBackdrop.hidden) {
+  if (
+    event.key === "Escape" &&
+    drawerBackdrop &&
+    !drawerBackdrop.hidden
+  ) {
     hideDrawer();
   }
 });
