@@ -6,10 +6,8 @@
 window.OTONOM_DATA_READY
   .then((catalogue) => {
     const collectionBar = document.getElementById("collectionBar");
-
     if (!collectionBar) return;
 
-    // Nettoyer la barre avant de la remplir
     collectionBar.innerHTML = "";
 
     const currentPage = window.location.pathname;
@@ -19,40 +17,25 @@ window.OTONOM_DATA_READY
 
     const isMobileHome =
       (currentPage.endsWith("/mobile.html") ||
-      currentPage.endsWith("/")) &&
+       currentPage.endsWith("/")) &&
       !selectedTheme;
 
-    // ---------------------------------
-    // 1. ICÔNE ACCUEIL
-    // ---------------------------------
-
+    // ACCUEIL
     const homeLink = document.createElement("a");
-
     homeLink.className = "collection-link home-link";
     homeLink.href = "mobile.html";
-    homeLink.setAttribute("aria-label", "Accueil");
-    homeLink.title = "Accueil";
-
     homeLink.innerHTML = `
-      <span class="collection-icon" aria-hidden="true">⌂</span>
+      <span class="collection-icon">⌂</span>
+      <span>Accueil</span>
     `;
 
-    /* homeLink.innerHTML = `
-      <span class="collection-icon" aria-hidden="true">⌂</span>
-      <span>Accueil</span>
-    `; */
-
-    // Accueil actif uniquement sans thème sélectionné
     if (isMobileHome) {
       homeLink.classList.add("active");
     }
 
     collectionBar.appendChild(homeLink);
 
-    // ---------------------------------
-    // 2. COLLECTIONS / THÈMES
-    // ---------------------------------
-
+    // COLLECTIONS
     catalogue.themes.forEach((theme) => {
       const link = document.createElement("a");
 
@@ -60,22 +43,17 @@ window.OTONOM_DATA_READY
       link.href = `mobile.html?theme=${encodeURIComponent(theme.id)}`;
       link.textContent = theme.name;
 
-      // Collection active si son thème est sélectionné
       if (selectedTheme === theme.id) {
         link.classList.add("active");
       }
-
-      link.dataset.themeId = theme.id;
 
       collectionBar.appendChild(link);
     });
   })
   .catch((error) => {
-    console.error(
-      "Erreur de chargement des collections :",
-      error
-    );
+    console.error("Erreur de chargement des collections :", error);
   });
+
 
 
 // =====================================
