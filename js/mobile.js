@@ -219,9 +219,25 @@ heroCard.addEventListener("touchend", (event) => {
 }, { passive: true });
 
 // Chargement des données
+
 window.OTONOM_DATA_READY
   .then((catalogue) => {
     currentItems = catalogue.themes || [];
+
+    const requestedTheme = new URLSearchParams(
+      window.location.search
+    ).get("theme");
+
+    if (requestedTheme) {
+      const themeIndex = currentItems.findIndex(
+        (theme) => theme.id === requestedTheme
+      );
+
+      if (themeIndex >= 0) {
+        currentIndex = themeIndex;
+      }
+    }
+
     currentLevel = "themes";
     currentIndex = 0;
 
