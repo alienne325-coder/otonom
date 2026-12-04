@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>OTONOM’BOX</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+
+<body class="mobile-app">
+
+  <main class="app-shell">
+
+    <header class="app-header">
+      <a class="app-logo" href="mobile.html">OTONOM’BOX</a>
+      <button class="icon-button" id="openPicker" aria-label="Ouvrir la grille">
+        <span class="grid-icon">▦</span>
+      </button>
+    </header>
+
+    <section class="app-content" id="appContent">
+
+      <div class="app-topline">
+        <button id="backButton" class="back-button" hidden>
+          ← Retour
+        </button>
+        <span id="levelLabel">THÈMES</span>
+      </div>
+
+      <div class="hero-card" id="heroCard">
+        <img id="heroImage" src="" alt="">
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+          <span id="itemCounter" class="item-counter"></span>
+          <h1 id="heroTitle">Chargement…</h1>
+          <p id="heroDescription"></p>
+
+          <button id="enterButton" class="enter-button">
+            Découvrir <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="swipe-hint">
+        <span>←</span>
+        <span>Glisser pour explorer</span>
+        <span>→</span>
+      </div>
+
+    </section>
+
+    <nav class="app-tabs" aria-label="Navigation principale">
+      <a href="mobile.html" class="app-tab active">
+        <span>⌂</span>
+        <small>Accueil</small>
+      </a>
+      <a href="collections.html" class="app-tab">
+        <span>▦</span>
+        <small>Collections</small>
+      </a>
+      <a href="apropos.html" class="app-tab">
+        <span>○</span>
+        <small>À propos</small>
+      </a>
+      <a href="contact.html" class="app-tab">
+        <span>✉</span>
+        <small>Contact</small>
+      </a>
+    </nav>
+
+  </main>
+
+  <!-- Fenêtre de sélection en grille -->
+  <div class="picker-backdrop" id="pickerBackdrop" hidden>
+    <section class="picker-panel" role="dialog"
+      aria-modal="true" aria-labelledby="pickerTitle">
+
+      <div class="picker-header">
+        <div>
+          <p class="picker-eyebrow">EXPLORER</p>
+          <h2 id="pickerTitle">Tous les thèmes</h2>
+        </div>
+        <button id="closePicker" class="icon-button" aria-label="Fermer">
+          ×
+        </button>
+      </div>
+
+      <div class="picker-grid" id="pickerGrid"></div>
+
+    </section>
+  </div>
+
+  <p id="catalogueError" class="catalogue-error" hidden></p>
+
+  <script src="js/catalogue.js"></script>
+  <script src="js/mobile.js"></script>
+
+</body>
+</html>

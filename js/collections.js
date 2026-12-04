@@ -1,110 +1,16 @@
+let themes = [];
 
-const themes = [
-  {
-    id: "dessins-animes",
-    title: "Dessins animés",
-    emoji: "🎬",
-    color: "#e9e5f1",
-    description: "Personnages et univers",
+window.OTONOM_DATA_READY
+  .then((catalogue) => {
+    themes = catalogue.themes;
 
-    subthemes: [
-      {
-        id: "personnages",
-        title: "Personnages",
-        emoji: "🧸",
-        color: "#f2e6df",
+    // Affiche les thèmes au chargement de la page Collections.
+    showHome();
+  })
+  .catch((erreur) => {
+    console.error("Impossible de charger les collections :", erreur);
+  });
 
-        illustrations: [
-          { id: "petit-ours", title: "Petit ours", emoji: "🐻" },
-          { id: "chat-rigolo", title: "Chat rigolo", emoji: "🐱" },
-          { id: "petit-robot", title: "Petit robot", emoji: "🤖" }
-        ]
-      },
-      {
-        id: "aventures",
-        title: "Aventures",
-        emoji: "🚀",
-        color: "#e1ebee",
-
-        illustrations: [
-          { id: "fusee", title: "La fusée", emoji: "🚀" },
-          { id: "planete", title: "La planète", emoji: "🪐" },
-          { id: "tresor", title: "Le trésor", emoji: "💎" }
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "sports",
-    title: "Sports",
-    emoji: "⚽",
-    color: "#e4ecdf",
-    description: "Bouge et amuse-toi",
-
-    subthemes: [
-      {
-        id: "football",
-        title: "Football",
-        emoji: "⚽",
-        color: "#e4ecdf",
-
-        illustrations: [
-          { id: "ballon", title: "Ballon de foot", emoji: "⚽" },
-          { id: "maillot", title: "Maillot", emoji: "👕" },
-          { id: "trophee", title: "Trophée", emoji: "🏆" }
-        ]
-      },
-      {
-        id: "tennis",
-        title: "Tennis",
-        emoji: "🎾",
-        color: "#f1edcf",
-
-        illustrations: [
-          { id: "raquette", title: "Raquette", emoji: "🎾" },
-          { id: "balle", title: "Balle de tennis", emoji: "🟡" },
-          { id: "terrain", title: "Terrain", emoji: "🏟️" }
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "nature",
-    title: "Nature",
-    emoji: "🌿",
-    color: "#e1ece5",
-    description: "Animaux et végétaux",
-
-    subthemes: [
-      {
-        id: "animaux",
-        title: "Animaux",
-        emoji: "🦊",
-        color: "#f2e6d9",
-
-        illustrations: [
-          { id: "renard", title: "Renard", emoji: "🦊" },
-          { id: "papillon", title: "Papillon", emoji: "🦋" },
-          { id: "tortue", title: "Tortue", emoji: "🐢" }
-        ]
-      },
-      {
-        id: "fleurs",
-        title: "Fleurs",
-        emoji: "🌼",
-        color: "#f2ebd8",
-
-        illustrations: [
-          { id: "marguerite", title: "Marguerite", emoji: "🌼" },
-          { id: "tournesol", title: "Tournesol", emoji: "🌻" },
-          { id: "tulipe", title: "Tulipe", emoji: "🌷" }
-        ]
-      }
-    ]
-  }
-];
 
 const grid = document.getElementById("galleryGrid");
 const sectionTitle = document.getElementById("sectionTitle");
