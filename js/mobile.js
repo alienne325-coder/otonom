@@ -151,10 +151,29 @@ function renderCurrentItem() {
     if (currentItems[currentIndex] !== item) return;
   });
 
+  // Met à jour la collection active en bas.
+  /* const themeToHighlight =
+    currentLevel === "themes"
+      ? item.id
+      : activeThemeId;
+
+  document.querySelectorAll(".collection-link").forEach((link) => {
+    const isActive = link.dataset.themeId === themeToHighlight;
+
+    link.classList.toggle("active", isActive);
+
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }); */
+
+
   // Met à jour la sélection de la barre du bas.
   // La sélection dépend de l'URL, et non de l'image affichée.
 
-  const selectedThemeFromUrl = new URLSearchParams(
+  /* const selectedThemeFromUrl = new URLSearchParams(
     window.location.search
   ).get("theme");
 
@@ -164,6 +183,26 @@ function renderCurrentItem() {
     const isActive = selectedThemeFromUrl
       ? !isHomeLink &&
         link.dataset.themeId === selectedThemeFromUrl
+      : isHomeLink;
+
+    link.classList.toggle("active", isActive);
+
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }); */
+
+  const selectedThemeFromUrl = new URLSearchParams(
+    window.location.search
+  ).get("theme");
+
+  document.querySelectorAll(".collection-link").forEach((link) => {
+    const isHomeLink = link.classList.contains("home-link");
+
+    const isActive = selectedThemeFromUrl
+      ? !isHomeLink && link.dataset.themeId === selectedThemeFromUrl
       : isHomeLink;
 
     link.classList.toggle("active", isActive);

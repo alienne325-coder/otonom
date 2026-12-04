@@ -645,8 +645,8 @@
 
 /* Élément sélectionné */
 .collection-bar .collection-link.active {
-  background: #24231f;
-  border-color: #24231f;
-  color: #fff;
+  background-color: #24231f !important;
+  border-color: #24231f !important;
+  color: #ffffff !important;
   font-weight: 700;
 }
