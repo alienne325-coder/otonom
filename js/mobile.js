@@ -151,14 +151,20 @@ function renderCurrentItem() {
     if (currentItems[currentIndex] !== item) return;
   });
 
-  // Met à jour la collection active en bas.
-  const themeToHighlight =
-    currentLevel === "themes"
-      ? item.id
-      : activeThemeId;
+  // Met à jour la sélection de la barre du bas.
+  // La sélection dépend de l'URL, et non de l'image affichée.
+
+  const selectedThemeFromUrl = new URLSearchParams(
+    window.location.search
+  ).get("theme");
 
   document.querySelectorAll(".collection-link").forEach((link) => {
-    const isActive = link.dataset.themeId === themeToHighlight;
+    const isHomeLink = link.classList.contains("home-link");
+
+    const isActive = selectedThemeFromUrl
+      ? !isHomeLink &&
+        link.dataset.themeId === selectedThemeFromUrl
+      : isHomeLink;
 
     link.classList.toggle("active", isActive);
 
@@ -168,6 +174,7 @@ function renderCurrentItem() {
       link.removeAttribute("aria-current");
     }
   });
+
 }
 
 
