@@ -15,16 +15,27 @@
   <main class="app-shell">
 
     <header class="app-header">
-        <a class="app-logo" href="mobile.html">OTONOM’BOX</a>
+      <a class="app-logo" href="mobile.html">OTONOM’BOX</a>
+
+      <div class="header-actions">
+        <button
+          class="icon-button"
+          id="openPicker"
+          aria-label="Afficher la grille des éléments"
+          title="Afficher la grille"
+        >
+          ▦
+        </button>
 
         <button
-            class="icon-button menu-button"
-            id="openDrawer"
-            aria-label="Ouvrir le menu"
-            aria-expanded="false"
+          class="icon-button menu-button"
+          id="openDrawer"
+          aria-label="Ouvrir le menu"
+          aria-expanded="false"
         >
-            ⋮
+          ⋮
         </button>
+      </div>
     </header>
 
     <section class="app-content" id="appContent">
@@ -104,7 +115,9 @@
     </section>
   </div>
 
-    <div class="drawer-backdrop" id="drawerBackdrop" hidden>
+  <p id="catalogueError" class="catalogue-error" hidden></p>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden>
     <aside class="app-drawer" id="appDrawer"
         role="dialog" aria-modal="true" aria-label="Menu principal">
 
@@ -125,9 +138,33 @@
         OTONOM’BOX
         </div>
     </aside>
-    </div>
+  </div>
 
-  <p id="catalogueError" class="catalogue-error" hidden></p>
+  <div class="image-dialog-backdrop" id="imageDialog" hidden>
+    <section class="image-dialog" role="dialog"
+      aria-modal="true" aria-labelledby="dialogTitle">
+
+      <div class="image-dialog-header">
+        <span class="dialog-eyebrow">OTONOM’BOX</span>
+        <button id="closeImageDialog" class="icon-button"
+          aria-label="Fermer">×</button>
+      </div>
+
+      <div class="dialog-image-container">
+        <img id="dialogImage" src="" alt="">
+      </div>
+
+      <div class="image-dialog-content">
+        <h2 id="dialogTitle">Illustration</h2>
+        <p id="dialogMessage"></p>
+
+        <button id="downloadImage" class="download-button">
+          Télécharger l'image ↓
+        </button>
+      </div>
+
+    </section>
+  </div>
 
   <script src="js/catalogue.js"></script>
   <script src="js/mobile-navigation.js"></script>
