@@ -629,3 +629,39 @@
   color: #a33 !important;
   font-weight: 600;
 }
+
+
+/* Barre de navigation inférieure */
+.collection-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Liens de navigation */
+.collection-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+/* Icône Accueil */
+.home-link {
+  min-width: 62px;
+}
+
+/* Symbole de la maison */
+.collection-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* Élément sélectionné */
+.collection-link.active {
+  font-weight: 700;
+}

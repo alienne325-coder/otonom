@@ -1,59 +1,81 @@
 
-// Barre des collections et menu latéral OTONOM’BOX
+// =====================================
+// BARRE DE NAVIGATION DU BAS
+// =====================================
 
-const collectionBar = document.getElementById("collectionBar");
-
-async function initializeMobileNavigation() {
-  try {
-    if (!window.OTONOM_DATA_READY) {
-      throw new Error("Le catalogue n'est pas initialisé.");
-    }
-
-    const catalogue = await window.OTONOM_DATA_READY;
+window.OTONOM_DATA_READY
+  .then((catalogue) => {
+    const collectionBar = document.getElementById("collectionBar");
 
     if (!collectionBar) return;
 
+    // Nettoyer la barre avant de la remplir
     collectionBar.innerHTML = "";
 
+    const currentPage = window.location.pathname;
     const selectedTheme = new URLSearchParams(
       window.location.search
     ).get("theme");
 
-    catalogue.themes.forEach((theme, index) => {
+    const isMobileHome =
+      currentPage.endsWith("/mobile.html") ||
+      currentPage.endsWith("/");
+
+    // ---------------------------------
+    // 1. ICÔNE ACCUEIL
+    // ---------------------------------
+
+    const homeLink = document.createElement("a");
+
+    homeLink.className = "collection-link home-link";
+    homeLink.href = "mobile.html";
+    homeLink.setAttribute("aria-label", "Accueil");
+    homeLink.title = "Accueil";
+
+    homeLink.innerHTML = `
+      <span class="collection-icon" aria-hidden="true">⌂</span>
+      <span>Accueil</span>
+    `;
+
+    // Accueil actif uniquement sans thème sélectionné
+    if (isMobileHome && !selectedTheme) {
+      homeLink.classList.add("active");
+    }
+
+    collectionBar.appendChild(homeLink);
+
+    // ---------------------------------
+    // 2. COLLECTIONS / THÈMES
+    // ---------------------------------
+
+    catalogue.themes.forEach((theme) => {
       const link = document.createElement("a");
 
       link.className = "collection-link";
       link.href = `mobile.html?theme=${encodeURIComponent(theme.id)}`;
       link.textContent = theme.name;
-      link.dataset.themeId = theme.id;
 
-      // Sur l'accueil, la première collection est active.
-      // Si un thème est demandé dans l'URL, c'est lui qui est actif.
-      const isActive = selectedTheme
-        ? selectedTheme === theme.id
-        : index === 0;
-
-      if (isActive) {
+      // Collection active si son thème est sélectionné
+      if (selectedTheme === theme.id) {
         link.classList.add("active");
-        link.setAttribute("aria-current", "page");
       }
+
+      link.dataset.themeId = theme.id;
 
       collectionBar.appendChild(link);
     });
-  } catch (error) {
+  })
+  .catch((error) => {
     console.error(
       "Erreur de chargement des collections :",
       error
     );
-  }
-}
-
-initializeMobileNavigation();
+  });
 
 
-// --------------------------------------------------
-// Drawer latéral
-// --------------------------------------------------
+// =====================================
+// MENU LATÉRAL (DRAWER)
+// =====================================
 
 const openDrawer = document.getElementById("openDrawer");
 const closeDrawer = document.getElementById("closeDrawer");
