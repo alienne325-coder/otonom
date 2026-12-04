@@ -1,265 +1,69 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5f1">
-  <title>OTONOM’BOX — Bibliothèque de dessins</title>
-  <style>
-    :root{
-      --bg:#f6f5f1; --paper:#fffefa; --ink:#242521; --muted:#777970;
-      --line:#e7e5de; --accent:#557b68; --accent-soft:#e7eee8;
-      --shadow:0 12px 34px rgba(35,38,31,.08); --radius:22px;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    button{font:inherit}
-    .shell{max-width:1180px;margin:auto;padding:28px 28px 64px}
-    header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 34px;border-bottom:1px solid var(--line)}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.11em;font-size:17px}
-    .brand-mark{width:34px;height:34px;border-radius:11px;background:var(--ink);color:white;display:grid;place-items:center;font-size:17px;letter-spacing:0}
-    .top-note{font-size:12px;color:var(--muted);letter-spacing:.04em}
-    .intro{padding:48px 0 28px;display:flex;justify-content:space-between;align-items:end;gap:24px}
-    .eyebrow{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:13px}
-    h1{font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.055em;margin:0;max-width:650px;font-weight:750}
-    .intro p{max-width:350px;color:var(--muted);line-height:1.65;font-size:14px;margin:0 0 4px}
-    .crumbs{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin:8px 0 25px;flex-wrap:wrap}
-    .crumbs button{border:0;background:none;color:var(--muted);padding:0;cursor:pointer}
-    .crumbs button:hover{color:var(--accent)}
-    .crumbs .current{color:var(--ink);font-weight:650}
-    .section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 17px}
-    .section-head h2{font-size:18px;letter-spacing:-.025em;margin:0}
-    .count{font-size:12px;color:var(--muted)}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
-    .tile{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden;text-align:left;padding:0;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;color:inherit;min-width:0}
-    .tile:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#d5d9d0}
-    .art{height:170px;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--tile-bg,#e9eee8)}
-    .art:before,.art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.62);border-radius:50%;width:180px;height:180px;right:-65px;top:-95px}
-    .art:after{width:120px;height:120px;right:auto;left:-42px;top:auto;bottom:-75px}
-    .art .symbol{font-size:67px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.08));z-index:1;transform:rotate(-5deg);transition:transform .2s}
-    .tile:hover .symbol{transform:rotate(0) scale(1.08)}
-    .tile-copy{padding:16px 17px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .tile-title{font-size:14px;font-weight:700;letter-spacing:-.01em}
-    .tile-sub{font-size:11px;color:var(--muted);margin-top:5px}
-    .arrow{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f2f2ed;color:#6b7068;font-size:16px;flex:none}
-    .back{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 14px;font-size:12px;color:var(--ink);cursor:pointer}
-    .back:hover{border-color:#bdc9bf}
-    .empty{padding:45px 20px;text-align:center;border:1px dashed #d9d8d0;border-radius:var(--radius);color:var(--muted)}
-    footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.03em}
-    .modal-backdrop{position:fixed;inset:0;background:rgba(25,28,24,.46);display:none;align-items:center;justify-content:center;padding:20px;z-index:10;backdrop-filter:blur(5px)}
-    .modal-backdrop.open{display:flex}
-    .modal{width:min(440px,100%);background:var(--paper);border-radius:26px;padding:22px;box-shadow:0 25px 80px rgba(0,0,0,.2);animation:pop .18s ease-out}
-    @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-    .modal-top{display:flex;justify-content:space-between;align-items:center}
-    .modal-label{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.15em;text-transform:uppercase}
-    .close{border:0;background:#f0f0eb;border-radius:50%;width:31px;height:31px;cursor:pointer;font-size:18px;color:#666}
-    .preview{height:190px;border-radius:17px;margin:17px 0;background:var(--tile-bg,#e9eee8);display:grid;place-items:center;font-size:82px}
-    .modal h3{margin:0 0 7px;font-size:21px;letter-spacing:-.035em}
-    .modal p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-    .actions{display:flex;gap:10px;margin-top:22px}
-    .actions button{flex:1;border-radius:999px;padding:12px 15px;border:1px solid var(--line);cursor:pointer;font-weight:650;font-size:13px}
-    .cancel{background:transparent;color:var(--ink)}
-    .download{background:var(--ink);color:white;border-color:var(--ink)!important}
-    .download:hover{background:var(--accent)}
-    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#242521;color:white;padding:12px 17px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.art{height:150px}}
-    @media(max-width:650px){.shell{padding:19px 17px 45px}header{padding-bottom:22px}.top-note{display:none}.intro{padding:35px 0 20px;display:block}.intro p{margin-top:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.art{height:135px}.tile-copy{padding:13px}.tile-title{font-size:13px}.tile-sub{font-size:10px}.art .symbol{font-size:57px}footer{gap:12px;flex-direction:column}}
-    @media(max-width:360px){.grid{grid-template-columns:1fr}.art{height:165px}}
-  </style>
+  <meta name="theme-color" content="#f5f2eb">
+  <meta name="description" content="OTONOM’BOX — Une collection d’illustrations à découvrir et à télécharger.">
+  <title>OTONOM’BOX — La boîte à dessins</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="brand"><div class="brand-mark">O</div><span>OTONOM’BOX</span></div>
-      <div class="top-note">LA BIBLIOTHÈQUE DES PETITS DESSINS</div>
-    </header>
+  <header class="site-header">
+    <a class="brand" href="#" id="homeLink" aria-label="Retour à l’accueil OTONOM’BOX">
+      <span class="brand-mark" aria-hidden="true">O</span>
+      <span>OTONOM’<strong>BOX</strong></span>
+    </a>
+    <p class="header-note">La boîte à idées illustrées</p>
+  </header>
 
-    <main>
-      <section class="intro">
+  <main class="page-shell">
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">COLLECTION D’ILLUSTRATIONS</p>
+        <h1>Une idée, un dessin.<br><span>À toi de jouer !</span></h1>
+        <p class="intro-text">Explore les univers, choisis tes illustrations et télécharge celles qui te plaisent.</p>
+      </div>
+      <div class="intro-art" aria-hidden="true">
+        <span class="art-sun"></span><span class="art-pencil">✎</span>
+        <span class="art-star star-one">✳</span><span class="art-star star-two">✦</span>
+      </div>
+    </section>
+
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane" id="breadcrumbs">
+      <span class="crumb-current">Tous les thèmes</span>
+    </nav>
+
+    <section class="collection-section">
+      <div class="section-heading">
         <div>
-          <div class="eyebrow">Explorer · Choisir · Imprimer</div>
-          <h1 id="page-title">Un dessin pour chaque envie.</h1>
+          <p class="eyebrow" id="sectionEyebrow">À EXPLORER</p>
+          <h2 id="sectionTitle">Choisis ton univers</h2>
         </div>
-        <p id="page-description">Parcourez les univers, découvrez leurs sous-thèmes et choisissez vos illustrations préférées à télécharger.</p>
-      </section>
-
-      <nav class="crumbs" id="breadcrumbs" aria-label="Fil d’Ariane"></nav>
-
-      <div class="section-head">
-        <h2 id="section-title">Choisir un univers</h2>
-        <span class="count" id="item-count"></span>
+        <span class="item-count" id="itemCount"></span>
       </div>
-      <section class="grid" id="grid" aria-live="polite"></section>
-    </main>
+      <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
+      <p class="empty-state" id="emptyState" hidden>Aucun résultat pour le moment.</p>
+    </section>
+  </main>
 
-    <footer>
-      <span>© OTONOM’BOX</span>
-      <span>Une collection d’illustrations à emporter.</span>
-    </footer>
-  </div>
+  <footer class="site-footer">
+    <span>OTONOM’BOX</span>
+    <span>Une petite boîte pleine d’idées.</span>
+  </footer>
 
-  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal">
-      <div class="modal-top">
-        <span class="modal-label">Votre illustration</span>
-        <button class="close" id="close-modal" aria-label="Fermer">×</button>
-      </div>
-      <div class="preview" id="modal-preview"></div>
-      <h3 id="modal-title">Télécharger cette image ?</h3>
-      <p id="modal-description">Souhaitez-vous télécharger cette illustration sur votre appareil ?</p>
-      <div class="actions">
-        <button class="cancel" id="cancel-download">Non, merci</button>
-        <button class="download" id="confirm-download">Oui, télécharger</button>
-      </div>
+  <dialog class="download-dialog" id="downloadDialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="closeDialog" type="button" aria-label="Fermer">×</button>
+    <div class="dialog-preview" id="dialogPreview" aria-hidden="true"></div>
+    <p class="eyebrow">TON ILLUSTRATION</p>
+    <h2 id="dialogTitle">Prêt à télécharger ?</h2>
+    <p class="dialog-description" id="dialogDescription">Souhaites-tu télécharger cette illustration ?</p>
+    <div class="dialog-actions">
+      <button class="button button-secondary" id="cancelDownload" type="button">Pas maintenant</button>
+      <button class="button button-primary" id="confirmDownload" type="button">Télécharger</button>
     </div>
-  </div>
-  <div class="toast" id="toast" role="status"></div>
-
-<script>
-const data = [
-  { title:"Dessins animés", symbol:"🎬", color:"#f2e4d8", children:[
-    {title:"Personnages",symbol:"🧸",color:"#f1dfd7",images:[["Petit personnage","🧸"],["Héros souriant","🦸"],["Petit robot","🤖"]]},
-    {title:"Univers fantastiques",symbol:"🪄",color:"#e8e1f1",images:[["Petit dragon","🐉"],["Licorne","🦄"],["Château magique","🏰"]]},
-    {title:"Animaux rigolos",symbol:"🐵",color:"#e5ecdf",images:[["Singe rigolo","🐵"],["Chat cartoon","🐱"],["Petit dinosaure","🦖"]]}
-  ]},
-  { title:"Sports", symbol:"⚽", color:"#e4eddf", children:[
-    {title:"Football",symbol:"⚽",color:"#e1eddf",images:[["Ballon de football","⚽"],["Joueur de football","🥅"],["Trophée","🏆"]]},
-    {title:"Tennis",symbol:"🎾",color:"#f1edcf",images:[["Balle de tennis","🎾"],["Raquette","🏸"],["Terrain de tennis","🎾"]]},
-    {title:"Basketball",symbol:"🏀",color:"#f3e2d4",images:[["Ballon de basket","🏀"],["Panier de basket","🏀"],["Joueur de basket","⛹️"]]},
-    {title:"Cyclisme",symbol:"🚴",color:"#e0e9ed",images:[["Vélo","🚲"],["Cycliste","🚴"],["Casque","⛑️"]]}
-  ]},
-  { title:"Animaux", symbol:"🐾", color:"#e9e5d9", children:[
-    {title:"Animaux de la forêt",symbol:"🦊",color:"#f1e4d7",images:[["Renard","🦊"],["Hibou","🦉"],["Écureuil","🐿️"]]},
-    {title:"Animaux marins",symbol:"🐬",color:"#dcebf0",images:[["Dauphin","🐬"],["Tortue marine","🐢"],["Pieuvre","🐙"]]},
-    {title:"Animaux de la ferme",symbol:"🐮",color:"#e8eadc",images:[["Vache","🐮"],["Mouton","🐑"],["Poule","🐔"]]}
-  ]},
-  { title:"Nature", symbol:"🌿", color:"#e4ecdf", children:[
-    {title:"Fleurs",symbol:"🌼",color:"#f3e9d8",images:[["Marguerite","🌼"],["Tulipe","🌷"],["Tournesol","🌻"]]},
-    {title:"Arbres et plantes",symbol:"🌳",color:"#e1eadf",images:[["Petit arbre","🌳"],["Cactus","🌵"],["Feuille","🍃"]]},
-    {title:"Paysages",symbol:"🏞️",color:"#e0e9ed",images:[["Montagnes","🏔️"],["Soleil","🌞"],["Arc-en-ciel","🌈"]]}
-  ]},
-  { title:"Véhicules", symbol:"🚗", color:"#e2e8ee", children:[
-    {title:"Voitures",symbol:"🚗",color:"#e4e9ef",images:[["Petite voiture","🚗"],["Voiture de course","🏎️"],["Camion","🚚"]]},
-    {title:"Dans les airs",symbol:"✈️",color:"#e2edf0",images:[["Avion","✈️"],["Hélicoptère","🚁"],["Fusée","🚀"]]},
-    {title:"Sur l’eau",symbol:"⛵",color:"#dcebf0",images:[["Voilier","⛵"],["Bateau","🚢"],["Sous-marin","🤿"]]}
-  ]},
-  { title:"Espace", symbol:"🚀", color:"#e7e2ef", children:[
-    {title:"Planètes",symbol:"🪐",color:"#e8e1f1",images:[["Saturne","🪐"],["Terre","🌍"],["Lune","🌙"]]},
-    {title:"Astronautes",symbol:"👩‍🚀",color:"#e0e8ed",images:[["Astronaute","👩‍🚀"],["Fusée","🚀"],["Étoile","⭐"]]}
-  ]},
-  { title:"Cuisine", symbol:"🍓", color:"#f2e2df", children:[
-    {title:"Fruits",symbol:"🍓",color:"#f2e0dc",images:[["Fraise","🍓"],["Pomme","🍎"],["Pastèque","🍉"]]},
-    {title:"Gourmandises",symbol:"🧁",color:"#f1e5dc",images:[["Cupcake","🧁"],["Glace","🍦"],["Donut","🍩"]]}
-  ]},
-  { title:"Métiers", symbol:"🧑‍🚒", color:"#e9e7dc", children:[
-    {title:"Secours",symbol:"🚒",color:"#f0e0d9",images:[["Pompier","🧑‍🚒"],["Médecin","🧑‍⚕️"],["Police","👮"]]},
-    {title:"Création",symbol:"🎨",color:"#e6e2ef",images:[["Artiste","🎨"],["Musicien","🎸"],["Cuisinier","👨‍🍳"]]}
-  ]}
-];
-
-const grid = document.getElementById("grid");
-const crumbs = document.getElementById("breadcrumbs");
-const title = document.getElementById("page-title");
-const desc = document.getElementById("page-description");
-const sectionTitle = document.getElementById("section-title");
-const count = document.getElementById("item-count");
-const backdrop = document.getElementById("modal-backdrop");
-const modalPreview = document.getElementById("modal-preview");
-const modalTitle = document.getElementById("modal-title");
-const modalDescription = document.getElementById("modal-description");
-let currentTheme = null, currentSubtheme = null, selectedImage = null;
-
-function tileCard(item, kind, parentIndex, childIndex) {
-  const button = document.createElement("button");
-  button.className = "tile";
-  button.style.setProperty("--tile-bg", item.color || "#e9eee8");
-  const symbol = item.symbol || "✦";
-  const subtitle = kind === "theme" ? `${item.children.length} sous-thèmes` : kind === "subtheme" ? `${item.images.length} illustrations` : "Illustration à télécharger";
-  button.innerHTML = `<div class="art"><span class="symbol" aria-hidden="true">${symbol}</span></div>
-    <div class="tile-copy"><div><div class="tile-title">${escapeHtml(item.title)}</div><div class="tile-sub">${subtitle}</div></div><span class="arrow" aria-hidden="true">↗</span></div>`;
-  button.addEventListener("click", () => {
-    if (kind === "theme") openTheme(parentIndex);
-    else if (kind === "subtheme") openSubtheme(parentIndex, childIndex);
-    else openImage(item);
-  });
-  return button;
-}
-function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderHome(){
-  currentTheme = currentSubtheme = null;
-  title.textContent = "Un dessin pour chaque envie.";
-  desc.textContent = "Parcourez les univers, découvrez leurs sous-thèmes et choisissez vos illustrations préférées à télécharger.";
-  sectionTitle.textContent = "Choisir un univers";
-  count.textContent = `${data.length} univers`;
-  crumbs.innerHTML = `<span class="current">Accueil</span>`;
-  grid.innerHTML = "";
-  data.forEach((item,i)=>grid.appendChild(tileCard(item,"theme",i)));
-}
-function openTheme(i){
-  currentTheme=i; currentSubtheme=null;
-  const item=data[i];
-  title.textContent=item.title;
-  desc.textContent=`Explorez les sous-thèmes de l’univers ${item.title.toLowerCase()} et choisissez votre prochaine illustration.`;
-  sectionTitle.textContent="Choisir un sous-thème";
-  count.textContent=`${item.children.length} sous-thèmes`;
-  crumbs.innerHTML=`<button id="crumb-home">Accueil</button><span>／</span><span class="current">${escapeHtml(item.title)}</span>`;
-  document.getElementById("crumb-home").onclick=renderHome;
-  grid.innerHTML="";
-  item.children.forEach((child,j)=>grid.appendChild(tileCard(child,"subtheme",i,j)));
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function openSubtheme(i,j){
-  currentTheme=i;currentSubtheme=j;
-  const item=data[i].children[j];
-  title.textContent=item.title;
-  desc.textContent=`Une sélection d’illustrations du thème ${item.title.toLowerCase()}. Cliquez sur un dessin pour choisir de le télécharger.`;
-  sectionTitle.textContent="Les illustrations";
-  count.textContent=`${item.images.length} dessins`;
-  crumbs.innerHTML=`<button id="crumb-home">Accueil</button><span>／</span><button id="crumb-theme">${escapeHtml(data[i].title)}</button><span>／</span><span class="current">${escapeHtml(item.title)}</span>`;
-  document.getElementById("crumb-home").onclick=renderHome;
-  document.getElementById("crumb-theme").onclick=()=>openTheme(i);
-  grid.innerHTML="";
-  item.images.forEach((img,k)=>{
-    const card={title:img[0],symbol:img[1],color:item.color};
-    grid.appendChild(tileCard(card,"image"));
-  });
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function openImage(img){
-  selectedImage=img;
-  modalPreview.style.setProperty("--tile-bg",img.color||"#e9eee8");
-  modalPreview.textContent=img.symbol;
-  modalTitle.textContent=`Télécharger « ${img.title} » ?`;
-  modalDescription.textContent="Souhaitez-vous enregistrer cette illustration sur votre appareil ?";
-  backdrop.classList.add("open");
-  document.getElementById("confirm-download").focus();
-}
-function closeModal(){backdrop.classList.remove("open");selectedImage=null;}
-function makeSvg(img){
-  const bg=img.color||"#e9eee8";
-  const label=escapeHtml(img.title);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" rx="40" fill="${bg}"/><circle cx="320" cy="320" r="205" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="3"/><text x="320" y="345" text-anchor="middle" font-size="190">${img.symbol}</text><text x="320" y="555" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" fill="#493D36">${label}</text></svg>`;
-}
-document.getElementById("close-modal").onclick=closeModal;
-document.getElementById("cancel-download").onclick=closeModal;
-backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeModal();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
-document.getElementById("confirm-download").onclick=()=>{
-  if(!selectedImage)return;
-  const blob=new Blob([makeSvg(selectedImage)],{type:"image/svg+xml;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download=selectedImage.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".svg";
-  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  closeModal();showToast("Téléchargement lancé.");
-};
-let toastTimer;
-function showToast(message){
-  const toast=document.getElementById("toast");toast.textContent=message;toast.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2400);
-}
-renderHome();
-</script>
+  </dialog>
+  <div class="dialog-backdrop" id="dialogBackdrop"></div>
 </body>
 </html>
