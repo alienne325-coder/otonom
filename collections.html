@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+
+  <title>Collections — OTONOM’BOX</title>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="js/navbar.js" defer></script>
+  <script src="js/collections.js" defer></script>
+</head>
+
+<body>
+
+  <!-- Barre de navigation -->
+  <div id="site-nav"></div>
+
+  <main class="page-shell">
+
+    <!-- Présentation -->
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">NOTRE BIBLIOTHÈQUE</p>
+
+        <h1>
+          Explore nos<br>
+          <span>collections !</span>
+        </h1>
+
+        <p class="intro-text">
+          Découvre nos différents univers,
+          choisis tes illustrations préférées
+          et télécharge-les facilement.
+        </p>
+      </div>
+
+      <div class="intro-art" aria-hidden="true">
+        <span class="art-sun"></span>
+        <span class="art-pencil">✎</span>
+        <span class="art-star star-one">✳</span>
+        <span class="art-star star-two">✦</span>
+      </div>
+    </section>
+
+    <!-- Fil d'Ariane -->
+    <nav class="breadcrumbs" id="breadcrumbs">
+      <span class="crumb-current">Toutes les collections</span>
+    </nav>
+
+    <!-- Collections -->
+    <section class="collection-section">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" id="sectionEyebrow">
+            À EXPLORER
+          </p>
+
+          <h2 id="sectionTitle">
+            Choisis ton univers
+          </h2>
+        </div>
+
+        <span class="item-count" id="itemCount"></span>
+      </div>
+
+      <div
+        class="gallery-grid"
+        id="galleryGrid"
+        aria-live="polite">
+      </div>
+
+      <p class="empty-state" id="emptyState" hidden>
+        Aucune illustration disponible.
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- Fenêtre de téléchargement -->
+  <dialog class="download-dialog" id="downloadDialog">
+
+    <button
+      class="dialog-close"
+      id="closeDialog"
+      type="button"
+      aria-label="Fermer">
+      ×
+    </button>
+
+    <div class="dialog-preview" id="dialogPreview"></div>
+
+    <p class="eyebrow">TON ILLUSTRATION</p>
+
+    <h2 id="dialogTitle">
+      Prêt à télécharger ?
+    </h2>
+
+    <p class="dialog-description" id="dialogDescription">
+      Souhaites-tu télécharger cette illustration ?
+    </p>
+
+    <div class="dialog-actions">
+
+      <button
+        class="button button-secondary"
+        id="cancelDownload"
+        type="button">
+        Annuler
+      </button>
+
+      <button
+        class="button button-primary"
+        id="confirmDownload"
+        type="button">
+        Télécharger
+      </button>
+
+    </div>
+
+  </dialog>
+
+  <div class="dialog-backdrop" id="dialogBackdrop"></div>
+
+  <footer class="site-footer">
+    <span>OTONOM’BOX</span>
+    <span>Une petite boîte pleine d’idées.</span>
+  </footer>
+
+</body>
+</html>
