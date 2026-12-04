@@ -18,8 +18,9 @@ window.OTONOM_DATA_READY
     ).get("theme");
 
     const isMobileHome =
-      currentPage.endsWith("/mobile.html") ||
-      currentPage.endsWith("/");
+      (currentPage.endsWith("/mobile.html") ||
+      currentPage.endsWith("/")) &&
+      !selectedTheme;
 
     // ---------------------------------
     // 1. ICÔNE ACCUEIL
@@ -34,11 +35,15 @@ window.OTONOM_DATA_READY
 
     homeLink.innerHTML = `
       <span class="collection-icon" aria-hidden="true">⌂</span>
-      <span>Accueil</span>
     `;
 
+    /* homeLink.innerHTML = `
+      <span class="collection-icon" aria-hidden="true">⌂</span>
+      <span>Accueil</span>
+    `; */
+
     // Accueil actif uniquement sans thème sélectionné
-    if (isMobileHome && !selectedTheme) {
+    if (isMobileHome) {
       homeLink.classList.add("active");
     }
 
