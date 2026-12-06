@@ -607,18 +607,40 @@
   line-height: 1.5;
 }
 
+.image-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.print-button,
 .download-button {
-  width: 100%;
   min-height: 48px;
   border: 0;
   border-radius: 30px;
   background: #24231f;
   color: white;
-  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
 
+.print-button {
+  flex: 1;
+  font-size: 13px;
+}
+
+.download-button {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  place-items: center;
+}
+
+.download-button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.print-button:disabled,
 .download-button:disabled {
   background: #d3d0c8;
   color: #77756e;

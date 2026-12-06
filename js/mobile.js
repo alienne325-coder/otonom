@@ -21,6 +21,7 @@ const dialogImage = document.getElementById("dialogImage");
 const dialogTitle = document.getElementById("dialogTitle");
 const dialogMessage = document.getElementById("dialogMessage");
 const downloadButton = document.getElementById("downloadImage");
+const printButton = document.getElementById("printImage");
 
 let currentItems = [];
 let currentIndex = 0;
@@ -384,7 +385,8 @@ function openImageDialog() {
   dialogMessage.classList.remove("dialog-error");
 
   downloadButton.disabled = true;
-  downloadButton.textContent = "Vérification…";
+  downloadButton.setAttribute("aria-label", "Vérification de l’image");
+  printButton.disabled = true;
 
   imageDialog.hidden = false;
   document.body.style.overflow = "hidden";
@@ -401,22 +403,23 @@ function openImageDialog() {
 
     if (available) {
       dialogMessage.textContent =
-        "Image disponible. Tu peux la télécharger.";
+        "Image disponible. Tu peux la partager ou la télécharger.";
 
       dialogMessage.classList.remove("dialog-error");
 
       downloadButton.disabled = false;
-      downloadButton.textContent = "Télécharger l'image ↓";
+      downloadButton.setAttribute("aria-label", "Télécharger l’image");
+      printButton.disabled = false;
 
     } else {
       dialogMessage.textContent =
-        "Cette image est introuvable. Le téléchargement est désactivé.";
+        "Cette image est introuvable. Le partage et le téléchargement sont désactivés.";
 
       dialogMessage.classList.add("dialog-error");
 
       downloadButton.disabled = true;
-      downloadButton.textContent =
-        "Téléchargement indisponible";
+      downloadButton.setAttribute("aria-label", "Téléchargement indisponible");
+      printButton.disabled = true;
     }
   });
 }
@@ -447,6 +450,86 @@ function closeImageDialog() {
 // Téléchargement de l'illustration
 // --------------------------------------------------
 
+async function printWithThermalApp(image) {
+  const imagePath = typeof image === "string"
+    ? image
+    : image && (image.currentSrc || image.src);
+
+  if (!imagePath) {
+    dialogMessage.textContent = "Aucune image à partager.";
+    dialogMessage.classList.add("dialog-error");
+    return;
+  }
+
+  if (
+    typeof navigator.share !== "function" ||
+    typeof navigator.canShare !== "function" ||
+    typeof File !== "function"
+  ) {
+    dialogMessage.textContent =
+      "Le partage de fichiers n’est pas disponible sur ce navigateur. Tu peux télécharger l’image.";
+    dialogMessage.classList.add("dialog-error");
+    return;
+  }
+
+  printButton.disabled = true;
+  dialogMessage.textContent =
+    "Choisis TinyPrint dans le menu de partage si l’application est proposée.";
+  dialogMessage.classList.remove("dialog-error");
+
+  try {
+    const response = await fetch(imagePath);
+
+    if (!response.ok) {
+      throw new Error("Image introuvable");
+    }
+
+    const blob = await response.blob();
+
+    if (!blob.size || !blob.type.startsWith("image/")) {
+      throw new Error("Le fichier reçu n’est pas une image valide");
+    }
+
+    const extensionByType = {
+      "image/gif": "gif",
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp"
+    };
+    const extension = extensionByType[blob.type] || "img";
+    const file = new File(
+      [blob],
+      `${dialogItem && dialogItem.id ? dialogItem.id : "illustration"}.${extension}`,
+      { type: blob.type }
+    );
+
+    if (!navigator.canShare({ files: [file] })) {
+      dialogMessage.textContent =
+        "Le partage d’images n’est pas pris en charge ici. Tu peux télécharger l’image.";
+      dialogMessage.classList.add("dialog-error");
+      return;
+    }
+
+    await navigator.share({
+      files: [file],
+      title: dialogItem && dialogItem.name
+        ? dialogItem.name
+        : "Illustration"
+    });
+
+    dialogMessage.textContent = "Partage terminé.";
+  } catch (error) {
+    if (error.name === "AbortError") return;
+
+    console.error("Erreur de partage de l’image :", error);
+    dialogMessage.textContent =
+      "Le partage a échoué. Vérifie que le fichier image existe.";
+    dialogMessage.classList.add("dialog-error");
+  } finally {
+    printButton.disabled = !dialogImageAvailable;
+  }
+}
+
 async function downloadCurrentImage() {
   if (!dialogImageAvailable || !dialogImagePath || !dialogItem) {
     return;
@@ -456,7 +539,7 @@ async function downloadCurrentImage() {
   const pathToDownload = dialogImagePath;
 
   downloadButton.disabled = true;
-  downloadButton.textContent = "Téléchargement…";
+  downloadButton.setAttribute("aria-label", "Téléchargement en cours");
 
   try {
     const response = await fetch(pathToDownload);
@@ -495,7 +578,7 @@ async function downloadCurrentImage() {
     // Petite temporisation pour les navigateurs mobiles.
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    downloadButton.textContent = "Téléchargement lancé";
+    dialogMessage.textContent = "Téléchargement lancé.";
 
   } catch (error) {
     console.error("Erreur de téléchargement :", error);
@@ -506,7 +589,7 @@ async function downloadCurrentImage() {
     dialogMessage.classList.add("dialog-error");
 
     downloadButton.disabled = true;
-    downloadButton.textContent = "Téléchargement indisponible";
+    downloadButton.setAttribute("aria-label", "Téléchargement indisponible");
   }
 }
 
@@ -542,6 +625,11 @@ imageDialog?.addEventListener("click", (event) => {
 });
 
 downloadButton?.addEventListener("click", downloadCurrentImage);
+printButton?.addEventListener("click", () => {
+  if (dialogImageAvailable) {
+    printWithThermalApp(dialogImage);
+  }
+});
 
 
 // --------------------------------------------------

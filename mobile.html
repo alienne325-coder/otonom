@@ -74,25 +74,6 @@
         <!-- Les collections seront ajoutées automatiquement -->
     </nav>
 
-    <!-- <nav class="app-tabs" aria-label="Navigation principale">
-      <a href="mobile.html" class="app-tab active">
-        <span>⌂</span>
-        <small>Accueil</small>
-      </a>
-      <a href="collections.html" class="app-tab">
-        <span>▦</span>
-        <small>Collections</small>
-      </a>
-      <a href="apropos.html" class="app-tab">
-        <span>○</span>
-        <small>À propos</small>
-      </a>
-      <a href="contact.html" class="app-tab">
-        <span>✉</span>
-        <small>Contact</small>
-      </a>
-    </nav> -->
-
   </main>
 
   <!-- Fenêtre de sélection en grille -->
@@ -158,9 +139,19 @@
         <h2 id="dialogTitle">Illustration</h2>
         <p id="dialogMessage"></p>
 
-        <button id="downloadImage" class="download-button">
-          Télécharger l'image ↓
-        </button>
+        <div class="image-actions">
+          <button id="printImage" class="print-button" type="button" disabled>
+            Imprimer
+          </button>
+          <button id="downloadImage" class="download-button" type="button"
+            aria-label="Télécharger l’image" title="Télécharger l’image" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v3h14v-3"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
     </section>
