@@ -40,6 +40,7 @@ window.OTONOM_DATA_READY
       const link = document.createElement("a");
 
       link.className = "collection-link";
+      link.dataset.themeId = theme.id;
       link.href = `mobile.html?theme=${encodeURIComponent(theme.id)}`;
       link.textContent = theme.name;
 
