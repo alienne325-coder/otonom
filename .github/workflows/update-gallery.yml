@@ -1,0 +1,28 @@
+name: Mise à jour automatique de la galerie
+
+on:
+  push:
+    branches: [ main ] # Se déclenche sur la branche principale
+    paths: [ 'images/**' ] # Seulement si des images changent
+  workflow_dispatch: # Permet aussi de le lancer manuellement
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Générer le fichier images.json
+        run: python js/generate_manifest.py
+
+      - name: Déployer sur GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: . # On déploie tout le dossier
