@@ -1,5 +1,27 @@
 {
   "name": "OTONOM’BOX",
   "description": "Catalogue d'illustrations à découvrir et à télécharger",
-  "themes": []
+  "themes": [
+    {
+      "id": "animaux",
+      "title": "Animaux",
+      "description": "Les illustrations autour de Animaux.",
+      "image": "images/animaux/cartoon/cartoon (1).jpg",
+      "file": "data/themes/animaux.json"
+    },
+    {
+      "id": "anime",
+      "title": "Anime",
+      "description": "Les illustrations autour de Anime.",
+      "image": "images/anime/dbz/action (1).jpg",
+      "file": "data/themes/anime.json"
+    },
+    {
+      "id": "divers",
+      "title": "Divers",
+      "description": "Les illustrations autour de Divers.",
+      "image": "images/divers/dumplings/dumpling (1).jpg",
+      "file": "data/themes/divers.json"
+    }
+  ]
 }
