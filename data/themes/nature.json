@@ -1,0 +1,19 @@
+{
+  "id": "nature",
+  "title": "Nature",
+  "subthemes": [
+    {
+      "id": "illustrations",
+      "title": "Illustrations",
+      "image": "images/nature/lion.jpg",
+      "illustrations": [
+        {
+          "id": "lion",
+          "title": "Lion",
+          "image": "images/nature/lion.jpg",
+          "filename": "lion.jpg"
+        }
+      ]
+    }
+  ]
+}

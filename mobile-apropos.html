@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>À propos - OTONOM’BOX</title>
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body class="mobile-app">
+
+  <main class="app-shell">
+    <header class="app-header">
+      <a class="app-logo" href="mobile.html">OTONOM’BOX</a>
+      <button class="icon-button menu-button" id="openDrawer"
+        aria-label="Ouvrir le menu" aria-expanded="false">⋮</button>
+    </header>
+
+    <section class="app-content info-content">
+      <p class="info-eyebrow">NOTRE UNIVERS</p>
+      <h1>À propos</h1>
+      <p>
+        Bienvenue dans OTONOM’BOX, un espace dédié à la découverte
+        et au téléchargement d'illustrations.
+      </p>
+      <p>
+        Explore les collections, découvre les univers qui te plaisent
+        et retrouve facilement tes illustrations préférées.
+      </p>
+    </section>
+
+    <nav class="collection-bar" id="collectionBar"
+      aria-label="Collections"></nav>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden>
+    <aside class="app-drawer" role="dialog" aria-modal="true"
+      aria-label="Menu principal">
+      <div class="drawer-header">
+        <span>MENU</span>
+        <button id="closeDrawer" class="icon-button"
+          aria-label="Fermer">×</button>
+      </div>
+      <nav class="drawer-links">
+        <a href="mobile.html">Accueil <span>→</span></a>
+        <a href="mobile-apropos.html">À propos <span>→</span></a>
+        <a href="mobile-contact.html">Contact <span>→</span></a>
+      </nav>
+      <div class="drawer-footer">OTONOM’BOX</div>
+    </aside>
+  </div>
+
+  <script src="js/catalogue.js"></script>
+  <script src="js/mobile-navigation.js"></script>
+</body>
+</html>

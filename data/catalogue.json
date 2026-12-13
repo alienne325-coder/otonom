@@ -1,0 +1,27 @@
+{
+  "name": "OTONOM’BOX",
+  "description": "Catalogue d'illustrations à découvrir et à télécharger",
+  "themes": [
+    {
+      "id": "dessins-animes",
+      "title": "Dessins Animes",
+      "description": "Les illustrations autour de Dessins Animes.",
+      "image": "images/dessins-animes/mickey.jpg",
+      "file": "data/themes/dessins-animes.json"
+    },
+    {
+      "id": "nature",
+      "title": "Nature",
+      "description": "Les illustrations autour de Nature.",
+      "image": "images/nature/lion.jpg",
+      "file": "data/themes/nature.json"
+    },
+    {
+      "id": "sports",
+      "title": "Sports",
+      "description": "Les illustrations autour de Sports.",
+      "image": "images/sports/football.jpg",
+      "file": "data/themes/sports.json"
+    }
+  ]
+}
