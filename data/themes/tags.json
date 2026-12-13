@@ -1,0 +1,25 @@
+{
+  "id": "tags",
+  "title": "Tags",
+  "subthemes": [
+    {
+      "id": "illustrations",
+      "title": "Illustrations",
+      "image": "images/tags/verified_200dp_FFC107.png",
+      "illustrations": [
+        {
+          "id": "verified-200dp-ffc107",
+          "title": "Verified 200Dp Ffc107",
+          "image": "images/tags/verified_200dp_FFC107.png",
+          "filename": "verified_200dp_FFC107.png"
+        },
+        {
+          "id": "verified-200dp-ffc107-small",
+          "title": "Verified 200Dp Ffc107 Small",
+          "image": "images/tags/verified_200dp_FFC107_small.png",
+          "filename": "verified_200dp_FFC107_small.png"
+        }
+      ]
+    }
+  ]
+}
