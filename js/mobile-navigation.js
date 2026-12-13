@@ -14,6 +14,9 @@ window.OTONOM_DATA_READY
     const selectedTheme = new URLSearchParams(
       window.location.search
     ).get("theme");
+    const requestedSubtheme = new URLSearchParams(
+      window.location.search
+    ).get("subtheme");
 
     const isMobileHome =
       (currentPage.endsWith("/mobile.html") ||
@@ -42,13 +45,99 @@ window.OTONOM_DATA_READY
       link.className = "collection-link";
       link.dataset.themeId = theme.id;
       link.href = `mobile.html?theme=${encodeURIComponent(theme.id)}`;
-      link.textContent = theme.name;
+      link.textContent = theme.title || theme.name || "Sans titre";
 
       if (selectedTheme === theme.id) {
         link.classList.add("active");
+        link.setAttribute("aria-current", "page");
       }
 
       collectionBar.appendChild(link);
+    });
+
+    function renderSubthemes(themeId, selectedSubthemeId) {
+      collectionBar.querySelectorAll(".subtheme-link").forEach((link) => {
+        link.remove();
+      });
+
+      const activeTheme = catalogue.themes.find(
+        (theme) => theme.id === themeId
+      );
+      const subthemes = activeTheme && activeTheme.subthemes
+        ? activeTheme.subthemes
+        : [];
+      const subthemeExists = subthemes.some(
+        (subtheme) => subtheme.id === selectedSubthemeId
+      );
+      const activeSubthemeId = subthemeExists
+        ? selectedSubthemeId
+        : subthemes[0] && subthemes[0].id;
+
+      subthemes.forEach((subtheme) => {
+        const link = document.createElement("a");
+        link.className = "collection-link subtheme-link";
+        link.dataset.subthemeId = subtheme.id;
+        link.href =
+          `mobile.html?theme=${encodeURIComponent(activeTheme.id)}` +
+          `&subtheme=${encodeURIComponent(subtheme.id)}`;
+        link.textContent = subtheme.title || subtheme.name || "Sans titre";
+
+        if (activeSubthemeId === subtheme.id) {
+          link.classList.add("active");
+          link.setAttribute("aria-current", "page");
+        }
+
+        collectionBar.appendChild(link);
+      });
+    }
+
+    if (selectedTheme) {
+      collectionBar.classList.add("is-browsing-theme");
+      renderSubthemes(selectedTheme, requestedSubtheme);
+    }
+
+    window.addEventListener("mobile-navigation-change", (event) => {
+      const state = event.detail;
+      if (!state) return;
+
+      if (state.level === "subthemes" && state.themeId) {
+        collectionBar.classList.add("is-browsing-theme");
+        homeLink.classList.remove("active");
+        homeLink.removeAttribute("aria-current");
+
+        collectionBar.querySelectorAll("[data-theme-id]").forEach((link) => {
+          const isActive = link.dataset.themeId === state.themeId;
+          link.classList.toggle("active", isActive);
+          if (isActive) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+
+        renderSubthemes(state.themeId, state.subthemeId);
+      } else if (state.level === "themes") {
+        collectionBar.classList.remove("is-browsing-theme");
+        collectionBar.querySelectorAll(".subtheme-link").forEach((link) => {
+          link.remove();
+        });
+        homeLink.classList.toggle("active", !selectedTheme);
+        if (!selectedTheme) {
+          homeLink.setAttribute("aria-current", "page");
+        } else {
+          homeLink.removeAttribute("aria-current");
+        }
+
+        collectionBar.querySelectorAll("[data-theme-id]").forEach((link) => {
+          const isActive = link.dataset.themeId === selectedTheme;
+          link.classList.toggle("active", isActive);
+          if (isActive) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
     });
   })
   .catch((error) => {

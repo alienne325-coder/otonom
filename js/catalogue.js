@@ -14,14 +14,30 @@ async function chargerCatalogue() {
         const reponseTheme = await fetch(theme.file);
 
         if (!reponseTheme.ok) {
-          throw new Error(`Impossible de charger le thème : ${theme.name}`);
+          throw new Error(
+            `Impossible de charger le thème : ${theme.title || theme.name}`
+          );
         }
 
         const donneesTheme = await reponseTheme.json();
-
-        return {
+        const themeComplet = {
           ...theme,
           ...donneesTheme
+        };
+
+        return {
+          ...themeComplet,
+          title: themeComplet.title || themeComplet.name || "Sans titre",
+          subthemes: (themeComplet.subthemes || []).map((subtheme) => ({
+            ...subtheme,
+            title: subtheme.title || subtheme.name || "Sans titre",
+            illustrations: (subtheme.illustrations || []).map(
+              (illustration) => ({
+                ...illustration,
+                title: illustration.title || illustration.name || "Sans titre"
+              })
+            )
+          }))
         };
       })
     );

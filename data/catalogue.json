@@ -1,28 +1,34 @@
-
 {
   "name": "OTONOM’BOX",
   "description": "Catalogue d'illustrations à découvrir et à télécharger",
   "themes": [
     {
-      "id": "dessins-animes",
-      "name": "Dessins animés",
-      "description": "Retrouve tes personnages animés préférés",
-      "image": "images/dessins-animes/mickey.jpg",
-      "file": "data/themes/dessins-animes.json"
+      "id": "animaux",
+      "title": "Animaux",
+      "description": "Les illustrations autour de Animaux.",
+      "image": "images/animaux/cartoon/cartoon (1).jpg",
+      "file": "data/themes/animaux.json"
     },
     {
-      "id": "sports",
-      "name": "Sports",
-      "description": "Les illustrations autour du sport",
-      "image": "images/sports/football.jpg",
-      "file": "data/themes/sports.json"
+      "id": "anime",
+      "title": "Anime",
+      "description": "Les illustrations autour de Anime.",
+      "image": "images/anime/dbz/action (1).jpg",
+      "file": "data/themes/anime.json"
     },
     {
-      "id": "nature",
-      "name": "Nature",
-      "description": "Les animaux, les fleurs et les paysages",
-      "image": "images/nature/lion.jpg",
-      "file": "data/themes/nature.json"
+      "id": "contes",
+      "title": "Contes",
+      "description": "Les illustrations autour de Contes.",
+      "image": "images/contes/animaux/chat (1).jpg",
+      "file": "data/themes/contes.json"
+    },
+    {
+      "id": "divers",
+      "title": "Divers",
+      "description": "Les illustrations autour de Divers.",
+      "image": "images/divers/dumplings/dumpling (1).jpg",
+      "file": "data/themes/divers.json"
     }
   ]
 }
