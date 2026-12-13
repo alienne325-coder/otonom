@@ -17,6 +17,13 @@
       "file": "data/themes/anime.json"
     },
     {
+      "id": "contes",
+      "title": "Contes",
+      "description": "Les illustrations autour de Contes.",
+      "image": "images/contes/objets/objet (1).jpg",
+      "file": "data/themes/contes.json"
+    },
+    {
       "id": "divers",
       "title": "Divers",
       "description": "Les illustrations autour de Divers.",
