@@ -672,3 +672,20 @@
   color: #ffffff !important;
   font-weight: 700;
 }
+
+.collection-bar.is-browsing-theme [data-theme-id]:not(.active) {
+  display: none;
+}
+
+.collection-bar .collection-link[data-theme-id].active {
+  background-color: #e8e5dc !important;
+  border-color: #d2cec2 !important;
+  color: #77756e !important;
+}
+
+.collection-bar .subtheme-link.active {
+  background-color: #24231f !important;
+  border-color: #24231f !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}

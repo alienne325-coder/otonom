@@ -9,8 +9,7 @@ window.OTONOM_DATA_READY
   .then((catalogue) => {
     themes = catalogue.themes;
 
-    // Lance ici l'affichage initial de la page d'accueil.
-    afficherThemes();
+    showHome();
   })
   .catch((erreur) => {
     console.error("Impossible d'afficher les thèmes :", erreur);
@@ -233,7 +232,7 @@ function downloadIllustration() {
   closeDownload();
 }
 
-document.querySelector("#homeLink").addEventListener("click", event => {
+document.querySelector("#homeLink")?.addEventListener("click", event => {
   event.preventDefault();
   showHome();
   window.scrollTo({ top: 0, behavior: "smooth" });

@@ -128,7 +128,9 @@ def generate_manifest():
             ),
             key=lambda path: path.name.casefold(),
         )
-        used_subtheme_ids = {"illustrations"}
+        used_subtheme_ids = set()
+        if direct_subtheme:
+            used_subtheme_ids.add("illustrations")
         for subtheme_dir in child_dirs:
             subtheme_files = image_files(subtheme_dir)
             if not subtheme_files:

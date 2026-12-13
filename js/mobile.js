@@ -76,6 +76,15 @@ function getImage(item) {
     : "";
 }
 
+function getTitle(item, fallback = "Sans titre") {
+  if (!item) return fallback;
+
+  const title = item.title || item.name;
+  return typeof title === "string" && title.trim()
+    ? title
+    : fallback;
+}
+
 
 // Charge une image et indique si le fichier original existe.
 function loadPreview(item, imageElement, onResult) {
@@ -123,7 +132,21 @@ function renderCurrentItem() {
 
   const item = currentItems[currentIndex];
 
-  heroTitle.textContent = item.name || "Sans titre";
+  if (currentLevel === "subthemes") {
+    window.dispatchEvent(new CustomEvent("mobile-navigation-change", {
+      detail: {
+        level: currentLevel,
+        themeId: activeThemeId,
+        subthemeId: item.id
+      }
+    }));
+  } else if (currentLevel === "themes") {
+    window.dispatchEvent(new CustomEvent("mobile-navigation-change", {
+      detail: { level: currentLevel }
+    }));
+  }
+
+  heroTitle.textContent = getTitle(item);
   heroDescription.textContent = item.description || "";
 
   itemCounter.textContent =
@@ -152,69 +175,6 @@ function renderCurrentItem() {
     if (currentItems[currentIndex] !== item) return;
   });
 
-  // Met à jour la collection active en bas.
-  /* const themeToHighlight =
-    currentLevel === "themes"
-      ? item.id
-      : activeThemeId;
-
-  document.querySelectorAll(".collection-link").forEach((link) => {
-    const isActive = link.dataset.themeId === themeToHighlight;
-
-    link.classList.toggle("active", isActive);
-
-    if (isActive) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
-  }); */
-
-
-  // Met à jour la sélection de la barre du bas.
-  // La sélection dépend de l'URL, et non de l'image affichée.
-
-  /* const selectedThemeFromUrl = new URLSearchParams(
-    window.location.search
-  ).get("theme");
-
-  document.querySelectorAll(".collection-link").forEach((link) => {
-    const isHomeLink = link.classList.contains("home-link");
-
-    const isActive = selectedThemeFromUrl
-      ? !isHomeLink &&
-        link.dataset.themeId === selectedThemeFromUrl
-      : isHomeLink;
-
-    link.classList.toggle("active", isActive);
-
-    if (isActive) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
-  }); */
-
-  const selectedThemeFromUrl = new URLSearchParams(
-    window.location.search
-  ).get("theme");
-
-  document.querySelectorAll(".collection-link").forEach((link) => {
-    const isHomeLink = link.classList.contains("home-link");
-
-    const isActive = selectedThemeFromUrl
-      ? !isHomeLink && link.dataset.themeId === selectedThemeFromUrl
-      : isHomeLink;
-
-    link.classList.toggle("active", isActive);
-
-    if (isActive) {
-      link.setAttribute("aria-current", "page");
-    } else {
-      link.removeAttribute("aria-current");
-    }
-  });
-
 }
 
 
@@ -239,7 +199,6 @@ function changeItem(direction) {
 
 function enterCurrentItem() {
   const item = currentItems[currentIndex];
-
   if (!item) return;
 
   let children = [];
@@ -335,7 +294,7 @@ function openPicker() {
     };
 
     const title = document.createElement("span");
-    title.textContent = item.name || "Sans titre";
+    title.textContent = getTitle(item);
 
     button.append(image, title);
 
@@ -380,7 +339,7 @@ function openImageDialog() {
   dialogImageAvailable = false;
   dialogImagePath = "";
 
-  dialogTitle.textContent = item.name || "Illustration";
+  dialogTitle.textContent = getTitle(item, "Illustration");
   dialogMessage.textContent = "Vérification de l'image…";
   dialogMessage.classList.remove("dialog-error");
 
@@ -512,9 +471,7 @@ async function printWithThermalApp(image) {
 
     await navigator.share({
       files: [file],
-      title: dialogItem && dialogItem.name
-        ? dialogItem.name
-        : "Illustration"
+      title: getTitle(dialogItem, "Illustration")
     });
 
     dialogMessage.textContent = "Partage terminé.";
@@ -741,7 +698,15 @@ async function initializeMobile() {
         });
 
         currentItems = selectedTheme.subthemes || [];
-        currentIndex = 0;
+        const requestedSubtheme = new URLSearchParams(
+          window.location.search
+        ).get("subtheme");
+        const requestedSubthemeIndex = currentItems.findIndex(
+          (subtheme) => subtheme.id === requestedSubtheme
+        );
+        currentIndex = requestedSubthemeIndex >= 0
+          ? requestedSubthemeIndex
+          : 0;
         currentLevel = "subthemes";
       }
     }
